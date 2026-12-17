@@ -39,3 +39,6 @@
 #mapCard #mapNote {font-size:14px}
 #mapCard .mapControls button {padding:6px 3px}
 #taskBody pre.api {white-space:pre-wrap;overflow-wrap:anywhere}
+#mapCard #mapReplay {width:100%;background:#e6f5ef;color:#125d53;border-color:#afd5c9;font-weight:650}
+.pointKey {font-size:12px;line-height:1.8;margin:6px 0}
+.pointKey b {display:inline-block;width:64px;font-family:monospace}

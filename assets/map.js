@@ -10,7 +10,15 @@
     ${grid.join('')}<text x="216" y="190">x</text><text x="26" y="16">y</text></g>`;
   let step=0;
   const intro=$('mapIntro');
-  $('introAgain').onclick=()=>intro.showModal();
+  function replayIntro(){
+    $('exampleRoute').classList.remove('walked');
+    $('exampleWalk').textContent='Walk east · 向东走 5 格 →';
+    $('exampleText').textContent='';
+    intro.showModal();
+    intro.scrollTop=0;
+  }
+  $('introAgain').onclick=replayIntro;
+  $('mapReplay').onclick=replayIntro;
   $('exampleWalk').onclick=()=>{
     const moved=$('exampleRoute').classList.toggle('walked');
     $('exampleWalk').textContent=moved?'Reset · 回到入口':'Walk east · 向东走 5 格 →';
