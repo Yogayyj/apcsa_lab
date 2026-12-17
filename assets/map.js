@@ -60,7 +60,7 @@
     $('park').setAttribute('aria-label',$('mapLegend').innerText);
     $('walkTrail').setAttribute('d',step>=2?'M70 126H180':'');
     $('dragTrail').setAttribute('d',step>=5?'M'+(26+fromX*22)+' 126V46':'');
-    const print='checkpoint.printPosition();\n// '+saved.x+', '+saved.y;
+    const print='System.out.println(checkpoint.toString());\n// '+saved.x+', '+saved.y;
     const calls=[
       ['Position live = new Position(2, 3);','Where should the flag stay? 你站在入口。走开后红旗应该留在哪里？'],
       ['SavePoint checkpoint = new SavePoint(live);\n'+(shared?'saved = start;':'saved = new Position(start);'),

@@ -6,7 +6,7 @@ const MAP_FILES = {
         Position live = new Position(2, 3);
         SavePoint checkpoint = new SavePoint(live);
         live.move(5, 0);
-        checkpoint.printPosition();
+        System.out.println(checkpoint.toString());
 
         // 3. Add the preview test here.
 
@@ -39,8 +39,9 @@ const MAP_FILES = {
     // 3. Write the getter here.
     // 4. Protect its return value.
 
-    public void printPosition() {
-        System.out.println(saved.getX() + ", " + saved.getY());
+    @Override
+    public String toString() {
+        return saved.getX() + ", " + saved.getY();
     }
 
 }`
@@ -51,7 +52,7 @@ const SAVEPOINT_STARTER = combineMapFiles(MAP_FILES);
 // Preserve old single-editor drafts, including unfinished classes.
 function restoreMapFiles(value, code) {
   if (Object.keys(MAP_FILES).every(key => typeof value?.files?.[key] === 'string')) {
-    return {...value.files};
+    return upgradeMapOutput({...value.files});
   }
   const files = {main:'', position:'', savepoint:''};
   let key = 'main';
@@ -59,6 +60,21 @@ function restoreMapFiles(value, code) {
     const declaration = line.match(/^\s*(?:public\s+)?class\s+(Main|Position|SavePoint)\b/);
     if (declaration) key = declaration[1].toLowerCase();
     files[key] += line;
+  }
+  return upgradeMapOutput(files);
+}
+
+// Migrate the original helper only when students have left it intact.
+function upgradeMapOutput(files) {
+  const previous = `public void printPosition() {
+        System.out.println(saved.getX() + ", " + saved.getY());
+    }`;
+  if(files.savepoint.includes(previous) && !files.savepoint.includes('String toString(')){
+    files.savepoint=files.savepoint.replace(previous,`@Override
+    public String toString() {
+        return saved.getX() + ", " + saved.getY();
+    }`);
+    files.main=files.main.replaceAll('checkpoint.printPosition();','System.out.println(checkpoint.toString());');
   }
   return files;
 }
@@ -95,16 +111,16 @@ const shareIn = ['Try the constructor with saved = start;',
 const shareOut = ['Try getPosition() with return saved;',
   saveCheck('SavePoint', /publicPositiongetPosition\(\)\{return(?:this\.)?saved;\}/)];
 const walkTest = ['Keep the entrance and walk test in main',
-  saveCheck('Main', /Positionlive=newPosition\(2,3\);SavePointcheckpoint=newSavePoint\(live\);live\.move\(5,0\);checkpoint\.printPosition\(\);/)];
+  saveCheck('Main', /Positionlive=newPosition\(2,3\);SavePointcheckpoint=newSavePoint\(live\);live\.move\(5,0\);System\.out\.println\(checkpoint(?:\.toString\(\))?\);/)];
 const previewTest = ['Read temp, move it north, then print the checkpoint again',
-  saveCheck('Main', /checkpoint\.printPosition\(\);Positiontemp=checkpoint\.getPosition\(\);temp\.move\(0,4\);checkpoint\.printPosition\(\);/)];
+  saveCheck('Main', /System\.out\.println\(checkpoint(?:\.toString\(\))?\);Positiontemp=checkpoint\.getPosition\(\);temp\.move\(0,4\);System\.out\.println\(checkpoint(?:\.toString\(\))?\);/)];
 const SAVEPOINT_LAB = {
   title:'Map Pin Java Lab', subtitle:'Save an entrance · Trace a reference · Protect a position',
   prefix:'SavePointLab', starter:SAVEPOINT_STARTER,
   challenges:[
     {title:'Why did the pin move?', checks:[privateField,shareIn,walkTest], body:`
       <p>Predict where the flag will be after you walk east. Will it stay at (2, 3)?</p>
-      <p>In <b>SavePoint.java</b>, write this first attempt above printPosition().</p>
+      <p>In <b>SavePoint.java</b>, write this first attempt above <code>@Override</code>. The provided <code>toString()</code> returns the coordinates as text. Main prints that text.</p>
       <pre class="api">public SavePoint(Position start) {
     saved = start;
 }</pre>
@@ -125,7 +141,7 @@ this.x = other.getX();</pre>
       <p>In <b>Main.java</b> add these lines below the first print:</p>
       <pre class="api">Position temp = checkpoint.getPosition();
 temp.move(0, 4);
-checkpoint.printPosition();</pre>
+System.out.println(checkpoint.toString());</pre>
       <p>Check Answer to record this experiment. Step through the map. Why can temp move the flag even though saved is private?</p>`},
     {title:'Protect the return value',checks:[privateField,copyPosition,copyIn,copyOut,walkTest,previewTest],body:`
       <p>Keep the same picnic test. Change only the return statement in <b>SavePoint.java</b>.</p>
@@ -133,7 +149,7 @@ checkpoint.printPosition();</pre>
       <p>Check Answer and trace again. Both prints should show (2, 3), even when temp reaches (2, 7). Explain which two calls created independent positions and why both mattered.</p>`}
   ],
   translations:[
-    '预测你向东走后红旗会在哪里。在 SavePoint.java 中照示例写构造器，先点 Check Answer 记录这次实验，再按地图上的 Next 逐步观察。保存时创建了几个 Position？先别急着修复。',
+    '预测你向东走后红旗会在哪里。在 SavePoint.java 的 @Override 上方写构造器。toString() 返回坐标字符串，由 Main 打印，先点 Check Answer 记录这次实验，再按地图上的 Next 逐步观察。保存时创建了几个 Position？先别急着修复。',
     '在 Position.java 中新增复制构造器，保留原来的构造器。参考 x 的例子，也用 other.getY() 初始化 y。再到 SavePoint.java，把 saved = start 的右侧改为 new Position(start)。检查后重走一次。为什么起初坐标相同，后来只有蓝点动了？',
     '想在入口北边四格野餐。先在 SavePoint.java 按示例添加 getter，再在 Main.java 第一次打印后添加三行测试。点 Check Answer 记录实验，再逐步观察。为什么修改临时点 temp 也能改变私有字段所指对象的坐标？',
     '只修改 SavePoint.java 中 getter 的返回语句，用复制构造器把 saved 的坐标复制到新对象并返回。保留原测试。检查后逐步验证两次打印是否都是 (2, 3)。构造器和 getter 各保护了哪一次操作？'
