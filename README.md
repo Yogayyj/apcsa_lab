@@ -74,4 +74,21 @@ Choose **Lab 3 · Robot Mission Java Lab** on the lab selection page. This new s
 
 Four cumulative checkpoints (/4) cover inclusive comparisons with `&&`, `indexOf` presence checks, `substring` with `.equals`, and an `if / else` combining three boolean variables. Each task includes a beginner example and a Chinese translation in the left panel. The right panel includes rule-by-rule test cases and expected messages. Use the named variables and demonstrated structures for Check Answer; it provides structural feedback rather than executing arbitrary Java. Optional Run Code submits only Main.java.
 
-Lab 3 saves independently under `robotLab_<StudentID>` and exports `RobotLab_StudentID_Student_Name.json`. Teacher review supports all three labs without overwriting another lab’s submission for the same student. Existing Lab 1 and Lab 2 records remain compatible.
+Lab 3 saves independently under `robotLab_<StudentID>` and exports `RobotLab_StudentID_Student_Name.json`. Teacher review supports all four labs without overwriting another lab’s submission for the same student. Existing Lab 1 and Lab 2 records remain compatible.
+
+## Lab 4 · Map Pin
+
+Open Lab 4 after login or use `lab4.html` for direct entry. Lab 4 opens Position.java for checkpoint 1, SavePoint.java for checkpoints 2 and 3, and Main.java for checkpoint 4. All three tabs are editable. JSON exports preserve separate files and a combined source for the teacher dashboard and runner. Students write a Position copy constructor, store a defensive copy in SavePoint, return a defensive copy from its getter, and test both boundaries. Position contains only primitive fields. Copying its x and y is sufficient here. Sharing a mutable object is appropriate only when the design permits shared changes.
+
+With a configured runner, change just one implementation at a time and compare the two printed numbers.
+
+| Implementation | x | y |
+| --- | --- | --- |
+| Both defensive copies | 2 | 3 |
+| Constructor stores start directly | 7 | 3 |
+| Getter returns saved directly | 2 | 7 |
+| Both aliases | 7 | 7 |
+
+Check Answer uses the named structures and statement order in the instructions. It does not execute Java. Lab 4 saves under `savepointLab_<StudentID>` and exports `SavePointLab_StudentID_Student_Name.json` for the shared teacher dashboard.
+
+The park map simulates the six fixed client steps. Switch modes at any step to compare shared references with separate objects. Letters identify objects even when their coordinates coincide. My code recognizes the specified constructor and getter patterns in the editor and applies those decisions to the example. Changes to movement distances or arbitrary Java statements require Run Code.

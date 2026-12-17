@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AP CSA Java Labs</title><link rel="stylesheet" href="assets/style.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AP CSA Java Labs</title><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/map.css"></head>
 <body>
 <section id="loginView" class="login-shell"><form id="loginForm" class="login-card"><div class="eyebrow">AP Computer Science A</div><h1>Welcome to Java Labs</h1><p class="muted">Enter your classroom profile. Your work stays on this device and is kept separate by Student ID.</p><label for="studentName">Name</label><input id="studentName" name="name" autocomplete="name" required maxlength="80" placeholder="Amy Zhang"><label for="studentId">Student ID</label><input id="studentId" name="id" required maxlength="40" pattern=".*\S.*" placeholder="2026001"><button class="btn primary wide" type="submit">Start Lab →</button><p id="loginError" class="error" role="alert"></p><a href="teacher.html" class="quiet-link">Open Teacher Dashboard</a></form></section>
-<section id="labSelectView" class="lab-select-shell hidden"><div class="lab-select-card"><div class="lab-select-head"><div><div class="eyebrow">AP Computer Science A</div><h1>Choose a Lab</h1><p class="muted">Select the activity you want to open.</p></div><div class="student-tools"><span id="selectStudentBadge" class="badge"></span><button id="selectLogoutBtn" class="btn ghost" type="button">Logout</button></div></div><div class="lab-options"><button id="lab1Btn" class="lab-option" type="button"><span class="lab-number">Lab 1</span><strong>Fashion Java Lab</strong><small>Objects · Constructors · Arguments · Methods</small><span class="lab-arrow">Open →</span></button><button id="lab2Btn" class="lab-option" type="button"><span class="lab-number">Lab 2</span><strong>Trail Pass Java Lab</strong><small>Strings · Substrings · Random Numbers</small><span class="lab-arrow">Open →</span></button><button id="lab3Btn" class="lab-option" type="button"><span class="lab-number">Lab 3</span><strong>Robot Mission Java Lab</strong><small>Booleans · &amp;&amp; · if / else · 条件判断</small><span class="lab-arrow">Open →</span></button></div></div></section>
+<section id="labSelectView" class="lab-select-shell hidden"><div class="lab-select-card"><div class="lab-select-head"><div><div class="eyebrow">AP Computer Science A</div><h1>Choose a Lab</h1><p class="muted">Select the activity you want to open.</p></div><div class="student-tools"><span id="selectStudentBadge" class="badge"></span><button id="selectLogoutBtn" class="btn ghost" type="button">Logout</button></div></div><div class="lab-options"><button id="lab1Btn" class="lab-option" type="button"><span class="lab-number">Lab 1</span><strong>Fashion Java Lab</strong><small>Objects · Constructors · Arguments · Methods</small><span class="lab-arrow">Open →</span></button><button id="lab2Btn" class="lab-option" type="button"><span class="lab-number">Lab 2</span><strong>Trail Pass Java Lab</strong><small>Strings · Substrings · Random Numbers</small><span class="lab-arrow">Open →</span></button><button id="lab3Btn" class="lab-option" type="button"><span class="lab-number">Lab 3</span><strong>Robot Mission Java Lab</strong><small>Booleans · &amp;&amp; · if / else · 条件判断</small><span class="lab-arrow">Open →</span></button><button id="lab4Btn" class="lab-option" type="button"><span class="lab-number">Lab 4</span><strong>Map Pin Java Lab</strong><small>Classes · Defensive copies · 对象复制</small><span class="lab-arrow">Open →</span></button></div></div></section>
 <div id="labView" class="hidden">
 <header class="topbar"><div><h1 id="labTitle">Fashion Item Java Lab</h1><div id="labSubtitle" class="sub">Objects · Constructors · Arguments · Methods</div></div><div class="student-tools"><span id="studentBadge" class="badge"></span><strong id="topScore">Score: 0 / 4</strong><button id="chooseLabBtn" class="btn ghost" type="button">Choose Lab</button><button id="exportBtn" class="btn">Export Assignment</button><button id="logoutBtn" class="btn ghost">Logout</button></div></header>
 <main class="lab-grid"><aside id="questionPanel" class="left panel"><div class="section-label">Progress</div><div id="challengeList"></div><article class="card task"><div class="eyebrow" id="challengeNumber"></div><h2 id="taskTitle"></h2><div id="taskBody"></div></article><article id="translationCard" class="card task hidden" lang="zh-Hans"><div class="eyebrow">中文题目</div><h2>题目翻译</h2><div id="taskTranslation"></div></article><button id="resetBtn" class="text-button danger">Reset My Lab</button><div id="sidebarResize" class="sidebar-resize" role="separator" tabindex="0" aria-label="调整左侧题目栏宽度 / Resize question panel" aria-orientation="vertical" aria-controls="questionPanel" title="拖动调整宽度 · 双击恢复默认 / Drag to resize · Double-click to reset"></div></aside>
-<section class="work panel"><div class="editor-head"><div id="fileTabs" class="filetabs"><button data-file="main" class="active">Main.java <span class="edit-dot">editable</span></button><button data-file="fashion">FashionItem.java</button><button data-file="calculator">Calculator.java</button></div><span class="save-status" id="saveStatus">Saved locally ✓</span></div><textarea id="editor" class="editor" aria-label="Java code editor" spellcheck="false"></textarea><div class="actions"><button class="btn primary" id="runBtn">▶ Run Code</button><button class="btn success" id="checkBtn">✓ Check Answer</button></div><section class="results"><div class="section-label">Console &amp; Check Results</div><div id="console" class="console" aria-live="polite">Ready. Select a challenge and build your Main.java.</div><div id="feedback" aria-live="polite"></div></section></section>
+<section class="work panel"><a class="mapJump" href="#mapCard">View map · 查看地图 ↓</a><div class="editor-head"><div id="fileTabs" class="filetabs"><button data-file="main" class="active">Main.java <span class="edit-dot">editable</span></button><button data-file="position" class="hidden">Position.java</button><button data-file="savepoint" class="hidden">SavePoint.java</button><button data-file="fashion">FashionItem.java</button><button data-file="calculator">Calculator.java</button></div><span class="save-status" id="saveStatus">Saved locally ✓</span></div><textarea id="editor" class="editor" aria-label="Java code editor" spellcheck="false"></textarea><div class="actions"><button class="btn primary" id="runBtn">▶ Run Code</button><button class="btn success" id="checkBtn">✓ Check Answer</button></div><section class="results"><div class="section-label">Console &amp; Check Results</div><div id="console" class="console" aria-live="polite">Ready. Select a challenge and build your Main.java.</div><div id="feedback" aria-live="polite"></div></section></section>
 <aside class="right panel"><div class="section-label">API Reference</div><div id="fashionReference"><article class="card"><h2>FashionItem</h2><h3>Constructor · parameters</h3><pre class="api">FashionItem(
   String itemBrand,
   String itemType,
@@ -30,7 +30,47 @@ int length()</pre><p class="note">Indices start at 0. The substring end is exclu
 // double: 0.0 ≤ value &lt; 1.0
 
 (int) (Math.random() * count) + 1
-// integer: 1 through count</pre><p class="note">Multiply first, cast to int, then add 1. For count = 5, possible numbers are 1, 2, 3, 4, or 5.</p></article><article class="card"><h2>Checkpoint guide</h2><p class="note">One cumulative Main.java. Each completed checkpoint earns one point. Check Answer checks Java structures; it does not compile or execute code. Use the variable names in each task. Run Code is optional.</p></article></div><div id="robotReference" class="hidden"><article class="card"><h2>Mission rules · 任务规则</h2><ol><li>4–8 instructions, inclusive</li><li>Contains S and C</li><li>First and last instructions match</li></ol><p class="note">S = scan · C = charge · F = forward · L = left · R = right. Assume a nonempty string containing only these letters.</p></article><article class="card"><h2>String &amp; Boolean API</h2><pre class="api">mission.length()
+// integer: 1 through count</pre><p class="note">Multiply first, cast to int, then add 1. For count = 5, possible numbers are 1, 2, 3, 4, or 5.</p></article><article class="card"><h2>Checkpoint guide</h2><p class="note">One cumulative Main.java. Each completed checkpoint earns one point. Check Answer checks Java structures; it does not compile or execute code. Use the variable names in each task. Run Code is optional.</p></article></div><div id="savepointReference" class="hidden">
+<article id="mapCard" class="card">
+<a class="mapJump" href="#fileTabs">↑ Editor</a><h2>Park map · 公园地图</h2><p class="note">Step through the example or select My code to test your copy choices. 切换模式可对比同一步。</p>
+<select id="mapMode" aria-label="Map simulation mode">
+<option value="safe">Copy both · 两处都复制</option>
+<option value="input">Share input · 构造器共享</option>
+<option value="output">Share output · getter 共享</option>
+<option value="both">Share both · 两处都共享</option>
+<option value="mine">My code · 读取我的写法</option>
+</select>
+<svg id="park" viewBox="0 0 240 212" role="img" aria-label="Park coordinates">
+<rect width="240" height="212" rx="10" fill="#f2f8f2"/>
+<path d="M0 0H105Q85 40 30 54L0 50Z M240 111Q196 138 175 212H240Z" fill="#dcefdc"/>
+<g id="gridLines"></g>
+<path id="walkTrail" stroke="#2068cc" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+<path id="dragTrail" stroke="#8751c4" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+<g id="savedDot"><path d="M0 0 Q-11 -12 -11 -18 A11 11 0 1 1 11 -18 Q11 -12 0 0" fill="#c34121" stroke="white"/><circle cy="-18" r="4" fill="white"/></g>
+<g id="viewDot"><path d="M0 -10L10 0 0 10 -10 0Z" fill="#fff" stroke="#8751c4" stroke-width="2.5"/></g>
+<g id="liveDot"><circle r="6" fill="#2068cc" stroke="white" stroke-width="2"/></g>
+</svg>
+<div id="mapLegend"></div>
+<div class="mapControls"><button id="mapReset" aria-label="Restart map">↺</button><button id="mapPrev">← Back</button><button id="mapNext">Next →</button></div>
+<div aria-live="polite"><strong id="mapStep"></strong><code id="mapCall"></code><div id="mapNote"></div></div>
+</article>
+<article class="card"><h2>Position API · 坐标</h2><pre class="api">Position(int x, int y)
+int getX()
+int getY()
+void move(int dx, int dy)</pre><p class="note">move adds dx and dy to the current coordinates. Assume all Position arguments are non-null.</p></article>
+<article class="card"><h2>Who owns the position?</h2><pre class="api">Shared · 共享
+live  → A ← saved
+
+Snapshot · 独立副本
+live  → A (2, 3)
+saved → B (2, 3)</pre><p class="note">Java passes a copy of the reference by value. Two references can reach the same mutable object. A save point must stay fixed even as you walk.</p></article>
+<article class="card"><h2>Test cases · 测试</h2><pre class="api">After live.move(5, 0)
+live      (7, 3)
+saved     (2, 3)
+
+After view.move(0, 4)
+view      (2, 7)
+saved     (2, 3)</pre><p class="note">Check Answer looks for the named Java structures. Run Code requires a configured runner.</p></article></div><div id="robotReference" class="hidden"><article class="card"><h2>Mission rules · 任务规则</h2><ol><li>4–8 instructions, inclusive</li><li>Contains S and C</li><li>First and last instructions match</li></ol><p class="note">S = scan · C = charge · F = forward · L = left · R = right. Assume a nonempty string containing only these letters.</p></article><article class="card"><h2>String &amp; Boolean API</h2><pre class="api">mission.length()
 mission.indexOf("S") // -1 if absent
 mission.substring(0, 1)
 mission.substring(mission.length() - 1)
@@ -39,4 +79,4 @@ first.equals(last)
 &gt;=  &lt;=  !=  // comparisons
 conditionA &amp;&amp; conditionB
 // true only when BOTH are true</pre></article><article class="card"><h2>Try these missions · 测试示例</h2><div class="mission-examples"><table><thead><tr><th>Mission</th><th>Length</th><th>S &amp; C</th><th>Ends</th><th>Output</th></tr></thead><tbody><tr><td>SCFS</td><td>✓</td><td>✓</td><td>✓</td><td>Ready to launch</td></tr><tr><td>SCS</td><td>✗</td><td>✓</td><td>✓</td><td>Revise mission</td></tr><tr><td>SCFFFFFS</td><td>✓</td><td>✓</td><td>✓</td><td>Ready to launch</td></tr><tr><td>SCFFFFFFS</td><td>✗</td><td>✓</td><td>✓</td><td>Revise mission</td></tr><tr><td>SFFS</td><td>✓</td><td>✗</td><td>✓</td><td>Revise mission</td></tr><tr><td>CFFC</td><td>✓</td><td>✗</td><td>✓</td><td>Revise mission</td></tr><tr><td>SCFL</td><td>✓</td><td>✓</td><td>✗</td><td>Revise mission</td></tr></tbody></table></div><p class="note">Change mission in Main.java to try each case with Run Code. Check Answer checks the required structures; it does not execute Java.</p></article></div><details class="card settings"><summary>Java Runner settings</summary><p class="note">Optional Judge0-compatible submissions endpoint. Check Answer works without it.</p><label for="endpoint">Endpoint</label><input id="endpoint" placeholder="https://…/submissions"><button class="btn" id="saveEndpoint">Save endpoint</button></details></aside></main></div>
-<script src="assets/robot-lab.js"></script><script src="assets/app.js"></script><script src="assets/sidebar.js"></script></body></html>
+<script src="assets/robot-lab.js"></script><script src="assets/savepoint-lab.js"></script><script src="assets/app.js"></script><script src="assets/map.js"></script><script src="assets/sidebar.js"></script></body></html>

@@ -1,0 +1,24 @@
+#savepointReference {grid-column:1/-1;min-width:0}
+#mapCard {padding:12px;font-size:13px;line-height:1.45;margin-top:6px}
+#mapCard select,#mapCard button {background:white;border:1px solid #cecfc9;border-radius:7px;padding:7px;font:inherit;cursor:pointer}
+#mapCard select {width:100%;color:#183834}
+#park {display:block;width:100%;max-width:330px;margin:10px auto}
+#park g[id$=Dot] {transition:transform .55s ease-in-out}
+@media(prefers-reduced-motion:reduce){#park g[id$=Dot]{transition:none}}
+#mapLegend div,.mapControls {display:flex;justify-content:space-between;gap:5px}
+#mapLegend {font:12px/1.65 monospace}
+.mapControls {margin:10px 0}
+.mapControls button {flex:auto}
+#mapCard #mapNext {background:#126157;color:white}
+#mapCard button:disabled {opacity:.45;cursor:default}
+#mapStep {color:#126157}
+#mapCall {white-space:pre-wrap;display:block;padding:8px;background:#192e35;color:white;border-radius:6px;margin:5px 0;overflow-wrap:anywhere;font:12px/1.5 monospace}
+#mapNote {font-size:12px}
+@media(min-width:761px) and (max-width:1080px){
+.lab-grid:has(#savepointReference:not(.hidden)){grid-template-columns:220px minmax(0,1fr) 258px}
+.lab-grid:has(#savepointReference:not(.hidden)) .right{grid-column:3;grid-row:1;display:block;padding:10px}
+}
+.mapJump {display:none}
+@media(max-width:760px){
+.lab-grid:has(#savepointReference:not(.hidden)) .mapJump {display:inline-block;margin-bottom:10px;color:#126157;font-weight:bold}
+}

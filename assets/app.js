@@ -87,6 +87,7 @@ const TRAIL_TRANSLATIONS = [
 ];
 
 const LABS = {
+  savepoint:SAVEPOINT_LAB,
   robot:{title:'Robot Mission Java Lab',subtitle:'Booleans · Comparisons · && · if / else',starter:ROBOT_STARTER,challenges:ROBOT_CHALLENGES,translations:ROBOT_TRANSLATIONS,prefix:'RobotLab'},
   fashion:{title:'Fashion Item Java Lab',subtitle:'Objects · Constructors · Arguments · Methods',starter:STARTER,challenges:CHALLENGES,prefix:'FashionLab'},
   trail:{title:'Trail Pass Java Lab',subtitle:'Strings · Substrings · Random Numbers · Concatenation',starter:TRAIL_STARTER,challenges:TRAIL_CHALLENGES,prefix:'TrailLab',translations:TRAIL_TRANSLATIONS}
@@ -98,15 +99,19 @@ const $ = id => document.getElementById(id);
 let state = null;
 let openFile = 'main';
 let saveTimer;
-const storageKey = id => `${{fashion:'fashionLab',trail:'trailLab',robot:'robotLab'}[activeLab]}_${id}`;
+const storageKey = id => `${{fashion:'fashionLab',trail:'trailLab',robot:'robotLab',savepoint:'savepointLab'}[activeLab]}_${id}`;
 const teacherSubmissionsKey = 'fashionLab_teacherSubmissions';
 const cleanId = id => id.trim().replace(/\s+/g, ' ');
 const blankProgress = () => Object.fromEntries(lab().challenges.map((_,i)=>['challenge'+(i+1),false]));
-function freshState(name,id){return {student:{name,id},code:lab().starter,currentChallenge:0,progress:blankProgress(),score:0,checkResults:{},curriculumVersion:activeLab==='trail'?2:1};}
+function freshState(name,id){return {student:{name,id},code:lab().starter,files:activeLab==="savepoint"?{...MAP_FILES}:undefined,currentChallenge:0,progress:blankProgress(),score:0,checkResults:{},curriculumVersion:activeLab==='trail'?2:1};}
 function normalizeState(value,name,id){
   const base=freshState(name,id); if(!value||typeof value!=='object')return base;
   base.student={name:name||value.student?.name||'',id};
   base.code=typeof value.code==='string'?value.code:(typeof value.mainJava==='string'?value.mainJava:lab().starter);
+  if(activeLab==='savepoint'){
+    base.files=restoreMapFiles(value,base.code);
+    base.code=combineMapFiles(base.files);
+  }
   base.currentChallenge=Math.min(lab().challenges.length-1,Math.max(0,Number(value.currentChallenge)||0));
   for(const key of Object.keys(base.progress))base.progress[key]=value.progress?.[key]===true; base.score=Object.values(base.progress).filter(Boolean).length;
   if(activeLab==='trail'&&value.curriculumVersion!==2){base.progress.challenge4=false;base.score=Object.values(base.progress).filter(Boolean).length;}
@@ -114,14 +119,31 @@ function normalizeState(value,name,id){
   if(activeLab==='trail'&&value.curriculumVersion!==2)delete base.checkResults.challenge4;
   return base;
 }
-function save(){if(!state)return;state.score=Object.values(state.progress).filter(Boolean).length;localStorage.setItem(storageKey(state.student.id),JSON.stringify(state));$('saveStatus').textContent='Saved locally ✓';updateProgress();}
+function save(){
+  if(!state)return;
+  if(activeLab==='savepoint'){
+    const source=withoutComments(state.code);
+    lab().challenges.forEach(({checks},i)=>{
+      const key='challenge'+(i+1);
+      if(state.progress[key] && !checks.every(([,rule])=>rule.test(source))){
+        state.progress[key]=false;
+        delete state.checkResults[key];
+      }
+    });
+  }
+  state.score=Object.values(state.progress).filter(Boolean).length;localStorage.setItem(storageKey(state.student.id),JSON.stringify(state));$('saveStatus').textContent='Saved locally ✓';updateProgress();}
 function login(name,id){
   activeLab='fashion'; id=cleanId(id); name=name.trim(); if(!name||!id)throw new Error('Please enter both your name and Student ID.');
   let stored=null; try{stored=JSON.parse(localStorage.getItem(storageKey(id)));}catch(_){/* replace malformed local data */}
   state=normalizeState(stored,name,id); save(); sessionStorage.setItem('fashionLab_currentStudent',id); showLabSelect();
 }
 function hideStudentViews(){$('loginView').classList.add('hidden');$('labSelectView').classList.add('hidden');$('labView').classList.add('hidden');}
-function showLabSelect(){hideStudentViews();$('selectStudentBadge').textContent=`${state.student.name} · ${state.student.id}`;$('labSelectView').classList.remove('hidden');}
+function showLabSelect(){hideStudentViews();$('selectStudentBadge').textContent=`${state.student.name} · ${state.student.id}`;$('labSelectView').classList.remove('hidden');
+  if(location.hash==='#lab4'){
+    history.replaceState(null,'',location.pathname+location.search);
+    openLab('savepoint');
+  }
+}
 function openLab(id){
   clearTimeout(saveTimer);save();const student=state.student;activeLab=id;
   let stored=null;try{stored=JSON.parse(localStorage.getItem(storageKey(student.id)));}catch(_){}
@@ -131,17 +153,34 @@ function showLab(){
   $('labTitle').textContent=lab().title;$('labSubtitle').textContent=lab().subtitle;
   $('fashionReference').classList.toggle('hidden',activeLab!=='fashion');
   $('trailReference').classList.toggle('hidden',activeLab!=='trail');
+  $('savepointReference').classList.toggle('hidden',activeLab!=='savepoint');
   $('robotReference').classList.toggle('hidden',activeLab!=='robot');
-  document.querySelectorAll('#fileTabs [data-file]:not([data-file="main"])').forEach(b=>b.classList.toggle('hidden',activeLab!=='fashion'));
-  hideStudentViews();$('labView').classList.remove('hidden');$('studentBadge').textContent=`${state.student.name} · ${state.student.id}`;$('endpoint').value=localStorage.getItem('judge0Endpoint')||'';selectChallenge(state.currentChallenge);selectFile('main');
+  document.querySelectorAll('#fileTabs [data-file]:not([data-file="main"])').forEach(b=>{
+    const mapFile = b.dataset.file in MAP_FILES;
+    b.classList.toggle('hidden',activeLab!==(mapFile?'savepoint':'fashion'));
+  });
+  hideStudentViews();$('labView').classList.remove('hidden');$('studentBadge').textContent=`${state.student.name} · ${state.student.id}`;$('endpoint').value=localStorage.getItem('judge0Endpoint')||'';selectChallenge(state.currentChallenge);if(!state.files)selectFile('main');
 }
 
 function logout(){clearTimeout(saveTimer);save();state=null;sessionStorage.removeItem('fashionLab_currentStudent');hideStudentViews();$('loginView').classList.remove('hidden');$('loginForm').reset();$('studentName').focus();}
 function updateProgress(){
   if(!state)return;$('challengeList').innerHTML=lab().challenges.map((c,i)=>`<button class="challenge ${i===state.currentChallenge?'active':''} ${state.progress['challenge'+(i+1)]?'complete':''}" data-challenge="${i}"><span class="progress-icon">${state.progress['challenge'+(i+1)]?'✓':'○'}</span><span><b>Challenge ${i+1}</b><small>${c.title}</small></span><span>›</span></button>`).join('');$('topScore').textContent=`Score: ${state.score} / ${lab().challenges.length}`;
 }
-function selectChallenge(index){state.currentChallenge=index;const c=lab().challenges[index];$('challengeNumber').textContent=`Challenge ${index+1} of ${lab().challenges.length}`;$('taskTitle').textContent=c.title;$('taskBody').innerHTML=c.body;$('translationCard').classList.toggle('hidden',!lab().translations);$('taskTranslation').innerHTML=lab().translations?.[index]||'';$('feedback').innerHTML='';$('console').textContent='Ready. Continue editing the same Main.java.';save();}
-function selectFile(file){openFile=file;document.querySelectorAll('#fileTabs button').forEach(b=>b.classList.toggle('active',b.dataset.file===file));$('editor').value=file==='main'?state.code:(file==='fashion'?FASHION_ITEM:CALCULATOR);$('editor').readOnly=file!=='main';$('saveStatus').textContent=file==='main'?'Saved locally ✓':'Teacher-provided · read only';}
+function selectChallenge(index){state.currentChallenge=index;const c=lab().challenges[index];$('challengeNumber').textContent=`Challenge ${index+1} of ${lab().challenges.length}`;$('taskTitle').textContent=c.title;$('taskBody').innerHTML=c.body;$('translationCard').classList.toggle('hidden',!lab().translations);$('taskTranslation').innerHTML=lab().translations?.[index]||'';$('feedback').innerHTML='';save();
+  if(state.files){
+    selectFile(['position','savepoint','savepoint','main'][index]);
+    $('console').textContent='Ready. Check Answer uses all three files.';
+  }else $('console').textContent='Ready. Continue editing the same Main.java.';
+}
+function selectFile(file){
+  openFile=file;
+  document.querySelectorAll('#fileTabs button').forEach(b=>b.classList.toggle('active',b.dataset.file===file));
+  const editable=!!state.files || file==='main';
+  $('editor').value=state.files ? state.files[file] :
+    file==='main'?state.code:(file==='fashion'?FASHION_ITEM:CALCULATOR);
+  $('editor').readOnly=!editable;
+  $('saveStatus').textContent=editable?'Saved locally ✓':'Teacher-provided · read only';
+}
 function withoutComments(code){
   let result='',mode='code';
   for(let i=0;i<code.length;i++){
@@ -170,14 +209,20 @@ function saveForTeacher(output){
   if(existing>=0)submissions.splice(existing,1,output);else submissions.push(output);
   localStorage.setItem(teacherSubmissionsKey,JSON.stringify(submissions));
 }
-function exportAssignment(){save();const output={version:'2.1',curriculumVersion:state.curriculumVersion,labId:activeLab,labTitle:lab().title,maxScore:lab().challenges.length,student:state.student,score:state.score,progress:state.progress,mainJava:state.code,checkResults:state.checkResults,submittedAt:new Date().toISOString()};try{saveForTeacher(output);$('console').textContent='Assignment exported and added to the Teacher Dashboard on this browser.';}catch(error){$('console').textContent=`The JSON was downloaded, but could not be saved to the Teacher Dashboard: ${error.message}`;}const blob=new Blob([JSON.stringify(output,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');const safeName=state.student.name.trim().replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'');const safeId=state.student.id.replace(/[^a-z0-9_-]/gi,'_');a.href=url;a.download=`${lab().prefix}_${safeId}_${safeName||'Student'}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),0);}
+function exportAssignment(){save();const output={version:'2.1',curriculumVersion:state.curriculumVersion,labId:activeLab,labTitle:lab().title,maxScore:lab().challenges.length,student:state.student,score:state.score,progress:state.progress,mainJava:state.code,files:state.files,checkResults:state.checkResults,submittedAt:new Date().toISOString()};try{saveForTeacher(output);$('console').textContent='Assignment exported and added to the Teacher Dashboard on this browser.';}catch(error){$('console').textContent=`The JSON was downloaded, but could not be saved to the Teacher Dashboard: ${error.message}`;}const blob=new Blob([JSON.stringify(output,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');const safeName=state.student.name.trim().replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'');const safeId=state.student.id.replace(/[^a-z0-9_-]/gi,'_');a.href=url;a.download=`${lab().prefix}_${safeId}_${safeName||'Student'}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),0);}
 async function runCode(){const ep=(localStorage.getItem('judge0Endpoint')||'').trim();const con=$('console');if(!ep){con.textContent='Java Runner is not configured yet.\n\nYou can still use Check Answer to complete this activity.';return;}con.textContent='Compiling and running…';try{const sep=ep.includes('?')?'&':'?';const dependencies=(activeLab==='fashion'?[FASHION_ITEM,CALCULATOR]:[]).map(code=>code.replace('public class','class'));const res=await fetch(ep+sep+'base64_encoded=false&wait=true',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source_code:[state.code,...dependencies].join('\n\n'),language_id:62,stdin:''})});if(!res.ok)throw new Error(`Runner returned HTTP ${res.status}`);const data=await res.json();con.textContent=data.stdout||data.compile_output||data.stderr||data.message||JSON.stringify(data,null,2);}catch(error){con.textContent=`Java Runner error: ${error.message}\n\nCheck the endpoint and CORS settings. Check Answer remains available.`;}}
 
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();try{$('loginError').textContent='';login($('studentName').value,$('studentId').value);}catch(error){$('loginError').textContent=error.message;}});
 $('challengeList').addEventListener('click',e=>{const button=e.target.closest('[data-challenge]');if(button)selectChallenge(Number(button.dataset.challenge));});
-$('fileTabs').addEventListener('click',e=>{const button=e.target.closest('[data-file]');if(button)selectFile(button.dataset.file);});
-$('editor').addEventListener('input',()=>{if(openFile!=='main')return;state.code=$('editor').value;$('saveStatus').textContent='Saving…';clearTimeout(saveTimer);saveTimer=setTimeout(save,650);});
+$('fileTabs').addEventListener('click',e=>{const button=e.target.closest('[data-file]');if(button){save();selectFile(button.dataset.file);}});
+$('editor').addEventListener('input',()=>{if(state.files){
+    state.files[openFile]=$('editor').value;
+    state.code=combineMapFiles(state.files);
+  }else if(openFile==='main')state.code=$('editor').value;
+  else return;
+  $('saveStatus').textContent='Saving…';clearTimeout(saveTimer);saveTimer=setTimeout(save,650);});
 $('checkBtn').addEventListener('click',checkAnswer);$('runBtn').addEventListener('click',runCode);$('exportBtn').addEventListener('click',exportAssignment);$('logoutBtn').addEventListener('click',logout);
+$('lab4Btn').addEventListener('click',()=>openLab('savepoint'));
 $('lab3Btn').addEventListener('click',()=>openLab('robot'));
 $('lab1Btn').addEventListener('click',()=>openLab('fashion'));$('lab2Btn').addEventListener('click',()=>openLab('trail'));$('chooseLabBtn').addEventListener('click',showLabSelect);$('selectLogoutBtn').addEventListener('click',logout);
 $('resetBtn').addEventListener('click',()=>{if(!confirm('Are you sure?\n\nThis will delete your saved code and challenge progress on this device.'))return;localStorage.removeItem(storageKey(state.student.id));state=freshState(state.student.name,state.student.id);save();selectFile('main');selectChallenge(0);});
