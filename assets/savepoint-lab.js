@@ -4,7 +4,11 @@ const MAP_FILES = {
   main: `public class Main {
     public static void main(String[] args) {
         Position live = new Position(2, 3);
-        // 4. Save, move twice, and inspect the saved position.
+        SavePoint checkpoint = new SavePoint(live);
+        live.move(5, 0);
+        checkpoint.printPosition();
+
+        // 3. Add the preview test here.
 
     }
 }`,
@@ -17,7 +21,7 @@ const MAP_FILES = {
         this.y = y;
     }
 
-    // 1. Add a copy constructor here.
+    // 2. Add a copy constructor here.
 
     public int getX() { return x; }
     public int getY() { return y; }
@@ -27,9 +31,17 @@ const MAP_FILES = {
     }
 }`,
   savepoint: `class SavePoint {
-    // 2. Declare a private field and write the constructor.
+    private Position saved;
 
-    // 3. Write the getter.
+    // 1. Write the constructor here.
+    // 2. Fix the assignment inside it.
+
+    // 3. Write the getter here.
+    // 4. Protect its return value.
+
+    public void printPosition() {
+        System.out.println(saved.getX() + ", " + saved.getY());
+    }
 
 }`
 };
@@ -78,44 +90,52 @@ const copyIn = ['Construct a fresh Position from start. Assigning start directly
 const copyOut = ['Return a new Position from saved. Returning saved lets the caller move the checkpoint.',
   saveCheck('SavePoint', /publicPositiongetPosition\(\)\{returnnewPosition\((?:this\.)?saved\);\}/)];
 
+const shareIn = ['Try the constructor with saved = start;',
+  saveCheck('SavePoint', /publicSavePoint\(Positionstart\)\{(?:this\.)?saved=start;\}/)];
+const shareOut = ['Try getPosition() with return saved;',
+  saveCheck('SavePoint', /publicPositiongetPosition\(\)\{return(?:this\.)?saved;\}/)];
+const walkTest = ['Keep the entrance and walk test in main',
+  saveCheck('Main', /Positionlive=newPosition\(2,3\);SavePointcheckpoint=newSavePoint\(live\);live\.move\(5,0\);checkpoint\.printPosition\(\);/)];
+const previewTest = ['Read temp, move it north, then print the checkpoint again',
+  saveCheck('Main', /checkpoint\.printPosition\(\);Positiontemp=checkpoint\.getPosition\(\);temp\.move\(0,4\);checkpoint\.printPosition\(\);/)];
 const SAVEPOINT_LAB = {
-  title:'Map Pin Java Lab',
-  subtitle:'Classes · Copy constructors · Defensive copies',
-  prefix:'SavePointLab',
-  starter:SAVEPOINT_STARTER,
+  title:'Map Pin Java Lab', subtitle:'Save an entrance · Trace a reference · Protect a position',
+  prefix:'SavePointLab', starter:SAVEPOINT_STARTER,
   challenges:[
-    {title:'Copy a Position',subtitle:'class · copy constructor',body:`
-      <p>You pin the park entrance on a map before walking east. Later you drag a preview pin north to plan a picnic. Neither action should move the entrance pin. A <code>Position</code> can change as you walk. Build a second position that starts with the same coordinates.</p>
-      <p>In <code>Position</code>, add <code>public Position(Position other)</code>. Assign both fields using <code>other.getX()</code> and <code>other.getY()</code>. Keep the original constructor.</p>
-      <h3>Example to follow</h3><pre class="api">public Score(Score other) {
-    this.points = other.getPoints();
+    {title:'Why did the pin move?', checks:[privateField,shareIn,walkTest], body:`
+      <p>Predict where the flag will be after you walk east. Will it stay at (2, 3)?</p>
+      <p>In <b>SavePoint.java</b>, write this first attempt above printPosition().</p>
+      <pre class="api">public SavePoint(Position start) {
+    saved = start;
 }</pre>
-      <p>Why can you assign each int directly? What would <code>Position b = live;</code> copy?</p>`,checks:[copyPosition]},
-    {title:'Freeze the Starting Point',subtitle:'private field · constructor',body:`
-      <p>In <code>SavePoint</code>, declare a private <code>Position</code> field named <code>saved</code>. Write <code>public SavePoint(Position start)</code>.</p>
-      <p>Try <code>saved = start;</code> and click Check Answer. If live moves to (7, 3), where does saved point?</p>
-      <h3>Repair the alias</h3><pre class="api">this.best = new Score(input);</pre>
-      <p>Replace the assignment using your copy constructor. The entrance pin must stay at (2, 3). Edit SavePoint.java for this task and the next one.</p>`,checks:[privateField,copyIn]},
-    {title:'Protect the Getter',subtitle:'accessor · defensive copy',body:`
-      <p>Add <code>public Position getPosition()</code> to <code>SavePoint</code>. A caller may move the returned position. Can a private field still change if you write <code>return saved;</code>?</p>
-      <h3>Example to follow</h3><pre class="api">return new Score(best);</pre>
-      <p>Return a fresh copy of saved on every call using the copy constructor. Leave the field itself untouched.</p>`,checks:[copyOut]},
-    {title:'Test the Park Map',subtitle:'client code · mutation tests',body:`
-      <p>In <code>main</code>, keep the starter line. Add these statements in order.</p>
-      <ol><li>Create <code>SavePoint checkpoint</code> from <code>live</code>. Call <code>live.move(5, 0)</code>.</li>
-      <li>Store <code>checkpoint.getPosition()</code> in <code>Position view</code>. Call <code>view.move(0, 4)</code>.</li>
-      <li>Read the checkpoint again into <code>Position result</code>. Print its x and y on separate lines using both getters.</li></ol>
-      <h3>Example to follow</h3><pre class="api">System.out.println(best.getPoints());</pre>
-      <p>Expect 2 then 3. If you see 7 then 3, inspect the constructor. If you see 2 then 7, inspect the getter. Why must you read the checkpoint again?</p>`,
-      checks:[copyPosition,privateField,copyIn,copyOut,
-        ['Save live, move live, move view, then read result and print both coordinates in main',
-          saveCheck('Main', /publicstaticvoidmain\(String\[\]args\)\{Positionlive=newPosition\(2,3\);SavePointcheckpoint=newSavePoint\(live\);live\.move\(5,0\);Positionview=checkpoint\.getPosition\(\);view\.move\(0,4\);Positionresult=checkpoint\.getPosition\(\);System\.out\.println\(result\.getX\(\)\);System\.out\.println\(result\.getY\(\)\);/)]
-      ]}
+      <p>Click <b>Check Answer</b> to record this experiment before fixing it. Use <b>Next</b> on the map to trace Main.java. Count the Position objects after saving. Which names point to the same object?</p>`},
+    {title:'Keep the entrance fixed',checks:[privateField,copyPosition,copyIn,walkTest],body:`
+      <p>Make a new position with the same numbers. Predict how many Position objects the map will show.</p>
+      <ol><li>In <b>Position.java</b> add <code>public Position(Position other)</code>. Set x and y from the corresponding getters. Keep the original constructor.</li>
+      <li>In <b>SavePoint.java</b> replace the right side of the old assignment with <code>new Position(start)</code>.</li></ol>
+      <pre class="api">// Example for one field
+this.x = other.getX();</pre>
+      <p>Check Answer, then replay the walk. How can A and B have equal coordinates yet move independently?</p>`},
+    {title:'Can a getter move the pin?',checks:[privateField,copyPosition,copyIn,shareOut,walkTest,previewTest],body:`
+      <p>Plan a picnic four squares north of the entrance. Will moving a temporary marker change a private field’s coordinates?</p>
+      <p>In <b>SavePoint.java</b> add:</p>
+      <pre class="api">public Position getPosition() {
+    return saved;
+}</pre>
+      <p>In <b>Main.java</b> add these lines below the first print:</p>
+      <pre class="api">Position temp = checkpoint.getPosition();
+temp.move(0, 4);
+checkpoint.printPosition();</pre>
+      <p>Check Answer to record this experiment. Step through the map. Why can temp move the flag even though saved is private?</p>`},
+    {title:'Protect the return value',checks:[privateField,copyPosition,copyIn,copyOut,walkTest,previewTest],body:`
+      <p>Keep the same picnic test. Change only the return statement in <b>SavePoint.java</b>.</p>
+      <p>Use your copy constructor to return a fresh Position initialized from saved. Leave the original field untouched.</p>
+      <p>Check Answer and trace again. Both prints should show (2, 3), even when temp reaches (2, 7). Explain which two calls created independent positions and why both mattered.</p>`}
   ],
   translations:[
-    '<p>在公园入口放一枚地图图钉。你向东走，再向北拖动预览点来选择野餐地点，入口图钉应该始终留在原地。在 Position 类里保留原构造器，新增 public Position(Position other)。分别用 other.getX() 和 other.getY() 初始化新对象的两个 int 字段。为什么整数可以直接赋值？如果写 Position b = live，复制的是什么？</p>',
-    '<p>在 SavePoint 类中声明私有实例变量 Position saved，编写 public SavePoint(Position start)。先试写 saved = start，再点击 Check Answer。此时两个引用指向同一个对象。请改用第一关的复制构造器，让你走动后入口图钉仍停在 (2, 3)。</p>',
-    '<p>在 SavePoint 中编写 public Position getPosition()。即使字段是 private，直接返回 saved 也会让外部代码通过返回的引用修改入口图钉。请每次调用复制构造器，返回独立的新对象，保留原字段。</p>',
-    '<p>回到 main，保留第一行。用 live 创建 SavePoint checkpoint，让 live.move(5, 0)。用 checkpoint.getPosition() 得到 Position view，再让 view.move(0, 4)。重新读取入口图钉到 Position result，用两个 getter 分行打印 x、y。</p><p>预期依次输出 2 和 3。若得到 7 和 3，检查构造器。若得到 2 和 7，检查 getter。为什么最后要重新读取一次？</p>'
+    '预测你向东走后红旗会在哪里。在 SavePoint.java 中照示例写构造器，先点 Check Answer 记录这次实验，再按地图上的 Next 逐步观察。保存时创建了几个 Position？先别急着修复。',
+    '在 Position.java 中新增复制构造器，保留原来的构造器。参考 x 的例子，也用 other.getY() 初始化 y。再到 SavePoint.java，把 saved = start 的右侧改为 new Position(start)。检查后重走一次。为什么起初坐标相同，后来只有蓝点动了？',
+    '想在入口北边四格野餐。先在 SavePoint.java 按示例添加 getter，再在 Main.java 第一次打印后添加三行测试。点 Check Answer 记录实验，再逐步观察。为什么修改临时点 temp 也能改变私有字段所指对象的坐标？',
+    '只修改 SavePoint.java 中 getter 的返回语句，用复制构造器把 saved 的坐标复制到新对象并返回。保留原测试。检查后逐步验证两次打印是否都是 (2, 3)。构造器和 getter 各保护了哪一次操作？'
   ]
 };

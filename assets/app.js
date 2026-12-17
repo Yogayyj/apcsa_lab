@@ -99,11 +99,11 @@ const $ = id => document.getElementById(id);
 let state = null;
 let openFile = 'main';
 let saveTimer;
-const storageKey = id => `${{fashion:'fashionLab',trail:'trailLab',robot:'robotLab',savepoint:'savepointLab'}[activeLab]}_${id}`;
+const storageKey = id => `${{fashion:'fashionLab',trail:'trailLab',robot:'robotLab',savepoint:'savepointInquiry'}[activeLab]}_${id}`;
 const teacherSubmissionsKey = 'fashionLab_teacherSubmissions';
 const cleanId = id => id.trim().replace(/\s+/g, ' ');
 const blankProgress = () => Object.fromEntries(lab().challenges.map((_,i)=>['challenge'+(i+1),false]));
-function freshState(name,id){return {student:{name,id},code:lab().starter,files:activeLab==="savepoint"?{...MAP_FILES}:undefined,currentChallenge:0,progress:blankProgress(),score:0,checkResults:{},curriculumVersion:activeLab==='trail'?2:1};}
+function freshState(name,id){return {student:{name,id},code:lab().starter,files:activeLab==="savepoint"?{...MAP_FILES}:undefined,currentChallenge:0,progress:blankProgress(),score:0,checkResults:{},curriculumVersion:['trail','savepoint'].includes(activeLab)?2:1};}
 function normalizeState(value,name,id){
   const base=freshState(name,id); if(!value||typeof value!=='object')return base;
   base.student={name:name||value.student?.name||'',id};
@@ -125,7 +125,7 @@ function save(){
     const source=withoutComments(state.code);
     lab().challenges.forEach(({checks},i)=>{
       const key='challenge'+(i+1);
-      if(state.progress[key] && !checks.every(([,rule])=>rule.test(source))){
+      if(i%2===1 && state.progress[key] && !checks.every(([,rule])=>rule.test(source))){
         state.progress[key]=false;
         delete state.checkResults[key];
       }
@@ -147,7 +147,7 @@ function showLabSelect(){hideStudentViews();$('selectStudentBadge').textContent=
 function openLab(id){
   clearTimeout(saveTimer);save();const student=state.student;activeLab=id;
   let stored=null;try{stored=JSON.parse(localStorage.getItem(storageKey(student.id)));}catch(_){}
-  state=normalizeState(stored,student.name,student.id);showLab();
+  state=normalizeState(stored,student.name,student.id);showLab();if(state.files)$('mapIntro').showModal();
 }
 function showLab(){
   $('labTitle').textContent=lab().title;$('labSubtitle').textContent=lab().subtitle;
@@ -168,8 +168,9 @@ function updateProgress(){
 }
 function selectChallenge(index){state.currentChallenge=index;const c=lab().challenges[index];$('challengeNumber').textContent=`Challenge ${index+1} of ${lab().challenges.length}`;$('taskTitle').textContent=c.title;$('taskBody').innerHTML=c.body;$('translationCard').classList.toggle('hidden',!lab().translations);$('taskTranslation').innerHTML=lab().translations?.[index]||'';$('feedback').innerHTML='';save();
   if(state.files){
-    selectFile(['position','savepoint','savepoint','main'][index]);
-    $('console').textContent='Ready. Check Answer uses all three files.';
+    selectFile(['savepoint','position','savepoint','savepoint'][index]);
+    $('console').textContent='Check Answer checks your code. Use Next on the map to trace the example.';
+    document.dispatchEvent(new Event('mapChallenge'));
   }else $('console').textContent='Ready. Continue editing the same Main.java.';
 }
 function selectFile(file){
@@ -200,6 +201,10 @@ function withoutComments(code){
   return result;
 }
 function checkAnswer(){
+  if(state.files && state.progress['challenge'+(state.currentChallenge+1)] && state.currentChallenge%2===0){
+    $('feedback').textContent='Experiment recorded. Keep your later fixes. 已记录实验，无需撤销后续修复。';
+    return;
+  }
   const code=withoutComments(state.code);const results=lab().challenges[state.currentChallenge].checks.map(([label,re])=>({label,passed:re.test(code)}));const all=results.every(r=>r.passed);state.checkResults['challenge'+(state.currentChallenge+1)]={passed:all,checkedAt:new Date().toISOString(),items:results};if(all)state.progress['challenge'+(state.currentChallenge+1)]=true;save();$('feedback').innerHTML=results.map(r=>`<div class="check ${r.passed?'ok':'bad'}">${r.passed?'✓':'✗'} ${r.label}</div>`).join('')+`<div class="check ${all?'ok':'bad'}"><b>${all?'✓ Challenge complete!':'Almost there — use the required Java structure and fix the items above.'}</b></div>`;
 }
 function saveForTeacher(output){

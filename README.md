@@ -78,17 +78,15 @@ Lab 3 saves independently under `robotLab_<StudentID>` and exports `RobotLab_Stu
 
 ## Lab 4 · Map Pin
 
-Open Lab 4 after login or use `lab4.html` for direct entry. Lab 4 opens Position.java for checkpoint 1, SavePoint.java for checkpoints 2 and 3, and Main.java for checkpoint 4. All three tabs are editable. JSON exports preserve separate files and a combined source for the teacher dashboard and runner. Students write a Position copy constructor, store a defensive copy in SavePoint, return a defensive copy from its getter, and test both boundaries. Position contains only primitive fields. Copying its x and y is sufficient here. Sharing a mutable object is appropriate only when the design permits shared changes.
+Open Lab 4 or follow `lab4.html`. Try walking east in the introduction. Ask students to predict the flag location before stepping through each example. Reopen the example from the challenge panel.
 
-With a configured runner, change just one implementation at a time and compare the two printed numbers.
-
-| Implementation | x | y |
+| Checkpoint | Edit | Last printed position |
 | --- | --- | --- |
-| Both defensive copies | 2 | 3 |
-| Constructor stores start directly | 7 | 3 |
-| Getter returns saved directly | 2 | 7 |
-| Both aliases | 7 | 7 |
+| 1. Reproduce shared input | SavePoint.java | 7, 3 |
+| 2. Copy the incoming position | Position.java and SavePoint.java | 2, 3 |
+| 3. Reproduce shared output | SavePoint.java and Main.java | 2, 7 |
+| 4. Return a fresh position | SavePoint.java | 2, 3 |
 
-Check Answer uses the named structures and statement order in the instructions. It does not execute Java. Lab 4 saves under `savepointLab_<StudentID>` and exports `SavePointLab_StudentID_Student_Name.json` for the shared teacher dashboard.
+Use Check Answer before each repair. Experiments 1 and 3 retain credit so that fixing an alias does not remove a point. The map traces the lesson examples and recognizes the specified assignments during repairs. Letters distinguish objects with equal coordinates. Use a configured Java runner for arbitrary edits.
 
-The park map simulates the six fixed client steps. Switch modes at any step to compare shared references with separate objects. Letters identify objects even when their coordinates coincide. My code recognizes the specified constructor and getter patterns in the editor and applies those decisions to the example. Changes to movement distances or arbitrary Java statements require Run Code.
+Inquiry drafts use `savepointInquiry_<StudentID>` so the earlier curriculum's local drafts remain untouched. Exports include all three files plus combined source for the teacher dashboard. A new export replaces the prior Lab 4 entry for that student in the same browser.

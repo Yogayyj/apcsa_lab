@@ -9,67 +9,72 @@
   $('gridLines').innerHTML = `<g text-anchor="middle" font-size="10" fill="#426455">
     ${grid.join('')}<text x="216" y="190">x</text><text x="26" y="16">y</text></g>`;
   let step=0;
-  // The client calls are fixed. In My code, read only the two ownership decisions.
-  function choices(){
-    const mode=$('mapMode').value;
-    if(mode!=='mine') return [mode==='input'||mode==='both',mode==='output'||mode==='both'];
-    const code=withoutComments(state.code);
-    const sharedIn=saveCheck('SavePoint',/publicSavePoint\(Positionstart\)\{(?:this\.)?saved=start;\}/);
-    const sharedOut=saveCheck('SavePoint',/publicPositiongetPosition\(\)\{return(?:this\.)?saved;\}/);
-    const copies=copyPosition[1].test(code);
-    return [[sharedIn,copyIn],[sharedOut,copyOut]].map(([share,copy])=>
-      share.test(code)?true:copies&&copy[1].test(code)?false:null);
-  }
-  function draw(){
-    const [aliasIn,aliasOut]=choices();
-    const limit=aliasIn===null?0:aliasOut===null?2:5;
-    step=Math.min(step,limit);
+  const intro=$('mapIntro');
+  $('introAgain').onclick=()=>intro.showModal();
+  $('exampleWalk').onclick=()=>{
+    const moved=$('exampleRoute').classList.toggle('walked');
+    $('exampleWalk').textContent=moved?'Reset · 回到入口':'Walk east · 向东走 5 格 →';
+    $('exampleText').textContent=moved?'You (7, 3) · Entrance (2, 3)。你走了，朋友仍能按红旗找到入口。':'';
+  };
+  function render(){
+    if(activeLab!=='savepoint'||!state)return;
+    const i=state.currentChallenge;
+    const source=withoutComments(state.code);
+    const knownIn=copyPosition[1].test(source)&&copyIn[1].test(source);
+    const knownOut=copyPosition[1].test(source)&&copyOut[1].test(source);
+    // Revisit the original experiment even after the student repairs it.
+    const shared=i===0 || (i===1 && !knownIn && shareIn[1].test(source));
+    const exposed=i===2 || (!knownOut && shareOut[1].test(source));
+    const end=i<2?3:6;
+    step=Math.min(step,end);
     const live={id:'A',x:2,y:3};
-    const saved=aliasIn?live:{...live,id:'B'};
-    if(step>=2) live.x+=5;
-    const view=aliasOut?saved:{...saved,id:aliasIn?'B':'C'};
-    const fromX=view.x;
-    if(step>=4) view.y+=4;
+    const saved=shared?live:{...live,id:'B'};
+    if(step>=2)live.x+=5;
+    const temp=exposed?saved:{...saved,id:shared?'B':'C'};
+    const fromX=temp.x;
+    if(step>=5)temp.y+=4;
     const points=[
-      ['live','● You 当前',live,'#1557ab',0],
-      ['saved','⚑ Pin 入口',saved,'#b53416',1],
-      ['view','◇ Preview 预览',view,'#7440a9',3]
+      ['live','● live',live,'#1557ab',0],
+      ['saved','⚑ saved',saved,'#b53416',1],
+      ['view','◇ temp',temp,'#7440a9',4]
     ];
-    $('mapLegend').innerHTML=points.map(([key,label,p,color,min])=>{
+    const groups=new Map();
+    for(const [key,name,obj,color,min] of points){
       const dot=$(key+'Dot');
       dot.style.visibility=step>=min?'visible':'hidden';
-      dot.style.transform=`translate(${26+p.x*22}px,${186-p.y*20}px)`;
-      return `<div style="color:${color}"><b>${label}</b><span>${step>=min?p.id+' ('+p.x+', '+p.y+')':'—'}</span></div>`;
-    }).join('');
+      dot.style.transform=`translate(${26+obj.x*22}px,${186-obj.y*20}px)`;
+      if(step<min)continue;
+      if(!groups.has(obj))groups.set(obj,[]);
+      groups.get(obj).push(`<b style="color:${color}">${name}</b>`);
+    }
+    $('mapLegend').innerHTML=[...groups].map(([obj,names])=>
+      `<div><span>${names.join('<br>')}</span> → <strong>${obj.id} (${obj.x}, ${obj.y})</strong></div>`).join('');
     $('park').setAttribute('aria-label',$('mapLegend').innerText);
     $('walkTrail').setAttribute('d',step>=2?'M70 126H180':'');
-    $('dragTrail').setAttribute('d',step>=4?'M'+(26+fromX*22)+' 126V46':'');
+    $('dragTrail').setAttribute('d',step>=5?'M'+(26+fromX*22)+' 126V46':'');
+    const print='checkpoint.printPosition();\n// '+saved.x+', '+saved.y;
     const calls=[
-      ['Position live = new Position(2, 3);','Start at the entrance. 你在公园入口。A、B、C 表示不同对象。'],
-      ['SavePoint checkpoint = new SavePoint(live);\n'+(aliasIn?'saved = start;':'saved = new Position(start);'),
-        aliasIn?'Same object. 两个引用都指向 A。向东走时，图钉会跟着走吗？':'Same coordinates, two objects. 坐标相同，A 和 B 是两个对象。'],
-      ['live.move(5, 0);',aliasIn?'The pin moved too! 入口和你共享 A，图钉也向东移动了。':'Walk east. 你向东走了 5 格，入口图钉留在原地。'],
-      ['Position view = checkpoint.getPosition();\n'+(aliasOut?'return saved;':'return new Position(saved);'),
-        aliasOut?'Shared preview. 预览点和入口图钉指向同一个对象。':'Independent preview. 预览点是新的对象，下一步将向北移动它。'],
-      ['view.move(0, 4);',aliasOut?'The pin moved north too. 预览点把入口图钉也带走了。':'Preview moves north. 预览点向北移动 4 格，图钉没有跟随。'],
-      ['Position result = checkpoint.getPosition();\n// Output: '+saved.x+', '+saved.y,
-        saved.x===2&&saved.y===3?'Pin protected. 两次移动后入口仍在 (2, 3)。':'Pin changed. 入口应在 (2, 3)。切换复制方式，比较结果。']
+      ['Position live = new Position(2, 3);','Where should the flag stay? 你站在入口。走开后红旗应该留在哪里？'],
+      ['SavePoint checkpoint = new SavePoint(live);\n'+(shared?'saved = start;':'saved = new Position(start);'),
+        shared?'Java copies the reference. start 和 live 指向 A，赋值后 saved 也指向 A。':'Same numbers, different objects. A 和 B 的坐标相同。移动 A 会改变 B 吗？'],
+      ['live.move(5, 0);',shared?'One object moved. 只移动了 A，为什么红旗和蓝点一起走了？':'Only A moved. 蓝点向东移动，红旗仍指向 B。'],
+      [print,shared?'The pin followed you. 赋值复制了引用。怎样才能保存独立的位置？':'The pin stayed put. 入口仍在原地。'],
+      ['Position temp = checkpoint.getPosition();\n'+(exposed?'return saved;':'return new Position(saved);'),
+       exposed?'Which object does temp reach? 现在 temp 和 saved 指向谁？':'A fresh copy. 临时点有自己的对象，移动它会影响入口吗？'],
+      ['temp.move(0, 4);',exposed?'Private protects the field. 外部仍可以通过 temp 修改同一个对象。':'Only the picnic marker moved. 只有野餐预览点向北移动。'],
+      [print,saved.y!==3?'The flag moved north. 怎样只移动预览点？':saved.x!==2?'Check the constructor. 入口在第一段路就移动了。':'Both tests passed. 构造器保护传入的位置，getter 保护返回的位置。']
     ];
-    $('mapStep').textContent='Simulation · '+(step+1)+' / 6';
+    $('mapStep').textContent='Challenge '+(i+1)+' · '+(step+1)+' / '+(end+1);
     $('mapCall').textContent=calls[step][0];
-    $('mapNote').textContent=step===limit&&limit<5?
-      (limit===0?'Complete the copy and SavePoint constructors. 请先按题目写好两个构造器。':'Complete getPosition() to continue. 请完成 getter。'):calls[step][1];
-    $('mapPrev').disabled=step===0;
-    $('mapNext').disabled=step===limit;
+    $('mapNote').textContent=calls[step][1];
+    $('mapPrev').disabled=!step;
+    $('mapNext').disabled=step===end;
   }
-  $('mapNext').onclick=()=>{step++;draw();};
-  $('mapPrev').onclick=()=>{step--;draw();};
-  $('mapReset').onclick=()=>{step=0;draw();};
-  $('mapMode').onchange=draw;
-  $('editor').addEventListener('input',()=>{if(activeLab==='savepoint'&&$('mapMode').value==='mine')draw();});
-  $('resetBtn').addEventListener('click',draw);
-  new MutationObserver(()=>{
-    if(activeLab==='savepoint'){step=0;draw();}
-  }).observe($('savepointReference'),{attributes:true,attributeFilter:['class']});
-  draw();
+  $('mapNext').onclick=()=>{step++;render();};
+  $('mapPrev').onclick=()=>{step--;render();};
+  $('mapReset').onclick=()=>{step=0;render();};
+  document.addEventListener('mapChallenge',resetTrace);
+  function resetTrace(){step=0;render();}
+  $('editor').addEventListener('input',render);
+  render();
 })();
